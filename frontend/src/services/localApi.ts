@@ -394,8 +394,12 @@ async function checkBudgetOverlap(row: Rec) {
   const clash = (await db.plans.where('kind').equals('budget').toArray())
     .find(p => p.id !== row.id && p.start <= row.end && p.end >= row.start && (p.category_id || null) === (row.category_id || null));
   if (!clash) return;
-  const name = row.category_id ? (await db.categories.get(row.category_id))?.name || 'This category' : 'An overall (All expenses) budget';
-  fail(`${row.category_id ? name + ' already has a budget' : name + ' already exists'} for these dates: ${clash.name} (${fmt(clash.start)} – ${fmt(clash.end)}). Pick other dates or delete that budget.`);
+  const span = `${fmt(clash.start)} – ${fmt(clash.end)}`;
+  if (row.category_id) {
+    const name = (await db.categories.get(row.category_id))?.name || 'This category';
+    fail(`${name} already has a budget for these dates: "${clash.name}" (${span}). Pick other dates, or edit or delete "${clash.name}".`);
+  }
+  fail(`"${clash.name}" is already your overall budget (all spending) for ${span}. To budget one category, choose that category under "Budget for". If "${clash.name}" was meant for one category, open it and change its "Budget for".`);
 }
 
 async function plans(seg: string[], method: string, _q: URLSearchParams, body: Body) {
@@ -440,6 +444,25 @@ async function plans(seg: string[], method: string, _q: URLSearchParams, body: B
     if (kind === 'budget') await checkBudgetOverlap(row);
     await db.plans.add(row);
     return { id: row.id };
+  }
+  if (method === 'PUT' && id && !action) {
+    // Edit a budget's name, amount or category. Loans aren't editable: their amount moved money.
+    const p = await db.plans.get(id);
+    if (!p) fail('Record not found');
+    if (p!.kind !== 'budget') fail('Only budgets can be edited');
+    const next: Rec = { ...p! };
+    if (body.name !== undefined) { next.name = text(body.name); if (!next.name) fail('Enter a name'); }
+    if (body.amount !== undefined) next.amount = positive(body.amount);
+    if (body.category_id !== undefined) {
+      next.category_id = body.category_id || null;
+      if (next.category_id) {
+        const c = await db.categories.get(next.category_id);
+        if (!c || c.kind !== 'expense' || c.is_archived) fail('Choose an expense category');
+      }
+    }
+    await checkBudgetOverlap(next);
+    await db.plans.put(next);
+    return { saved: true };
   }
   if (method === 'DELETE' && id && !action) {
     // Only budgets can be deleted: they never moved money. Loans keep their history.

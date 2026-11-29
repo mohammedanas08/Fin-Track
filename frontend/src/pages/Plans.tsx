@@ -63,6 +63,16 @@ export function Plans({ mode }: { mode: Mode }) {
   const category = (id: string) => cats.find(c => c.id === id);
   const categoryName = (id: string) => category(id)?.name || (id ? 'Archived category' : 'All expenses');
 
+  async function editBudget(event: FormEvent<HTMLFormElement>, p: Plan) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    setBusy(true); setMessage('');
+    try {
+      await api.request('/api/v1/plans/' + p.id, { method: 'PUT', body: JSON.stringify({ name: data.name, amount: data.amount, category_id: data.category_id === 'overall' ? null : data.category_id }) });
+      reload(n => n + 1); setMessage('Budget updated');
+    } catch (e) { setMessage(String(e)); } finally { setBusy(false); }
+  }
+
   async function removeBudget(p: Plan) {
     if (!confirm(`Delete the budget "${p.name}"? Your entries stay; only this budget is removed.`)) return;
     setBusy(true); setMessage('');
@@ -77,7 +87,7 @@ export function Plans({ mode }: { mode: Mode }) {
     if (!row) {
       payload.kind = mode === 'debt' ? data.get('kind') : mode;
       payload.rollover = data.has('rollover');
-      if (!payload.category_id) delete payload.category_id;
+      if (!payload.category_id || payload.category_id === 'overall') delete payload.category_id;
     }
     setBusy(true); setMessage('');
     try {
@@ -233,12 +243,25 @@ export function Plans({ mode }: { mode: Mode }) {
       <Sheet open={creating} onClose={() => { setCreating(false); setFileWarning(''); }} title={mode === 'budget' ? 'New budget' : 'New borrowed or lent record'}>
         <form className="form-grid" onSubmit={e => submit(e)}>
           {mode === 'debt' && <label className="field"><span>Type</span><select className="input" name="kind"><option value="lent">I lent money</option><option value="borrowed">I borrowed money</option></select></label>}
+          {mode === 'budget' && (
+            <label className="field"><span>Budget for</span>
+              <select className="input" name="category_id" required defaultValue="" onChange={e => {
+                // Fill the name from the choice unless the user typed their own.
+                const name = e.currentTarget.form?.elements.namedItem('name') as HTMLInputElement | null;
+                const label = e.target.value === 'overall' ? 'Overall' : cats.find(c => c.id === e.target.value)?.name || '';
+                if (name && (!name.value || name.dataset.auto === name.value)) { name.value = label; name.dataset.auto = label; }
+              }}>
+                <option value="" disabled>Choose a category or Overall</option>
+                <option value="overall">Overall (all spending)</option>
+                {cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </label>
+          )}
           <label className="field"><span>{mode === 'debt' ? 'Person' : 'Budget name'}</span><input className="input" required maxLength={150} name="name" placeholder={mode === 'debt' ? 'Who' : 'Groceries'} /></label>
           <label className="field"><span>Amount (₹)</span><input className="input" required name="amount" type="number" inputMode="decimal" min=".01" step=".01" /></label>
           {mode === 'budget' ? (
             <>
               <label className="field"><span>Period</span><select className="input" name="period" value={period} onChange={e => setPeriod(e.target.value)}>{[['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom dates']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-              <label className="field"><span>Budget for</span><select className="input" name="category_id"><option value="">Overall (all spending)</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
               <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="rollover" className="w-5 h-5" />Carry unspent money from the previous period</label>
             </>
           ) : <label className="field"><span>{'Account the money moved through'}</span><select className="input" name="account_id" required>{options}</select></label>}
@@ -293,6 +316,24 @@ export function Plans({ mode }: { mode: Mode }) {
                   </form>
                 )}
               </>
+            )}
+            {mode === 'budget' && (
+              <details className="disclosure card py-1 mt-5" open={!open.category_id}>
+                <summary>Edit budget</summary>
+                <form key={open.id + open.category_id + open.amount} className="form-grid pb-4" onSubmit={e => editBudget(e, open)}>
+                  <label className="field"><span>Budget for</span>
+                    <select className="input" name="category_id" defaultValue={open.category_id || 'overall'}>
+                      <option value="overall">Overall (all spending)</option>
+                      {cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="field"><span>Name</span><input className="input" name="name" required maxLength={150} defaultValue={open.name} /></label>
+                    <label className="field"><span>Amount (₹)</span><input className="input" name="amount" required type="number" inputMode="decimal" min=".01" step=".01" defaultValue={open.amount} /></label>
+                  </div>
+                  <button className="btn-soft" disabled={busy}>Save changes</button>
+                </form>
+              </details>
             )}
             {mode === 'budget' && <button className="btn-danger w-full mt-6" disabled={busy} onClick={() => removeBudget(open)}>Delete budget</button>}
           </div>

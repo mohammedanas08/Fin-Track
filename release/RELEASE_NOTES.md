@@ -1,6 +1,22 @@
 # FinTrack release notes
 
-**Latest:** 1.0.2 (build 3), 29 November 2026 · **File:** [`FinTrack.apk`](FinTrack.apk) (4.5 MB) · **Android:** 7.0 or newer (tested on Android 16)
+**Latest:** 1.0.3 (build 4), 29 November 2026 · **File:** [`FinTrack.apk`](FinTrack.apk) (4.5 MB) · **Android:** 7.0 or newer (tested on Android 16)
+
+## 1.0.3
+
+### Clearer budget setup
+- **"Budget for" comes first** in the new-budget form and must be chosen (a category or Overall). Before, it quietly defaulted to Overall, so a budget named "Food" could end up as an overall budget, and adding a second one was then refused.
+- Choosing a category **fills in the budget name** for you; you can still type your own.
+- **Edit a budget:** tap it, then **Edit budget** to change what it's for (a category or Overall), its name or its amount. This fixes a budget saved under the wrong one without deleting it.
+- The message when a budget is refused now says which budget is in the way, and how to fix it.
+
+Install over the previous version without uninstalling; your data is kept.
+
+```
+SHA-256  7f5d0a83191dcaa442bf5114b2b441a66da195bcac188bb3311dba5bb1e0eafd
+```
+
+---
 
 ## 1.0.2
 
@@ -21,7 +37,7 @@ You can now set an **overall budget** (all spending) **and** budgets for single 
 Install over the previous version without uninstalling; your data is kept.
 
 ```
-SHA-256  662c9b7f891db4cfc522d1437ce5f959f606679a0811f50dd7a3b520ac57b56e
+SHA-256 (1.0.2 file)  662c9b7f891db4cfc522d1437ce5f959f606679a0811f50dd7a3b520ac57b56e
 ```
 
 ---
