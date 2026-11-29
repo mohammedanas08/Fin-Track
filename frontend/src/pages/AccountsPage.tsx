@@ -675,7 +675,7 @@ export const AccountsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={createOrUpdateMutation.isPending}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/20 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs disabled:opacity-50"
                 >
                   {createOrUpdateMutation.isPending ? 'Saving...' : editingAccount ? 'Save Changes' : 'Create Account'}
                 </button>
@@ -772,7 +772,7 @@ export const AccountsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={adjustMutation.isPending}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/20 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs disabled:opacity-50"
                 >
                   {adjustMutation.isPending ? 'Recording...' : 'Record Adjustment'}
                 </button>
@@ -893,7 +893,7 @@ export const AccountsPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={reconcileMutation.isPending}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-500/20 disabled:opacity-50"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs disabled:opacity-50"
                 >
                   {reconcileMutation.isPending ? 'Reconciling...' : 'Confirm Reconciliation'}
                 </button>

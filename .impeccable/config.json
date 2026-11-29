@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "frontend/android/app/src/main/assets/public/index.html"
+        ],
+        "createdAt": "2026-11-29T15:55:20.504Z",
+        "reason": "Claude triage: generated Capacitor build copy; its static first frame is the #0B5039 launch field, so light-theme green-tinted card shadows read as glow on a dark page. In the app, light-theme shadows sit on #F2F7F4 and dark theme uses neutral black (--lift/--shadow); source detector run is clean."
+      }
+    ]
+  }
+}
