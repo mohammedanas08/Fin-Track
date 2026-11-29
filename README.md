@@ -4,7 +4,7 @@ FinTrack is a single-user Android app for tracking income, expenses, accounts, b
 
 ## Download
 
-**[FinTrack.apk](https://github.com/mohammedanas08/Fin-Track/raw/main/release/FinTrack.apk)** (version 1.0, Android 7.0+). See the [release notes](release/RELEASE_NOTES.md) for what's included and how to install.
+**[FinTrack.apk](https://github.com/mohammedanas08/Fin-Track/raw/main/release/FinTrack.apk)** (version 1.0.1, Android 7.0+). See the [release notes](release/RELEASE_NOTES.md) for what's included and how to install.
 
 ## Features
 

@@ -15,6 +15,7 @@ import { addDays, daysBetween, lastDayOfMonth, localDate } from '../utils/dates'
 class MemTable {
   rows: Map<string, Rec>;
   dirty = new Set<string>();
+  removed = new Set<string>();
   constructor(list: Rec[]) { this.rows = new Map(list.map(r => [r.id, r])); }
   async get(id: string) { return this.rows.get(id); }
   async put(r: Rec) { this.rows.set(r.id, r); this.dirty.add(r.id); return r.id; }
@@ -366,6 +367,25 @@ export async function planSummary(p: Rec) {
   return { ...p, value, remaining, target, saved, progress: Math.round((value * 10000) / target) / 100, status, reminder, history };
 }
 
+/**
+ * Budgets never overlap, so no expense is counted twice:
+ * - one budget per category for any given dates, and
+ * - in any period, either one "All expenses" budget or category budgets, never both.
+ */
+async function checkBudgetOverlap(row: Rec) {
+  const fmt = (d: string) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const overlapping = (await db.plans.where('kind').equals('budget').toArray())
+    .filter(p => p.id !== row.id && p.start <= row.end && p.end >= row.start);
+  const catName = async (id: string | null) => (id ? (await db.categories.get(id))?.name || 'that category' : 'All expenses');
+  for (const p of overlapping) {
+    const span = `${p.name} (${fmt(p.start)} – ${fmt(p.end)})`;
+    const same = (p.category_id || null) === (row.category_id || null);
+    if (same) fail(`${await catName(row.category_id)} already has a budget for these dates: ${span}. Pick other dates or change that budget.`);
+    if (!p.category_id) fail(`An "All expenses" budget already covers these dates: ${span}. Use either one "All expenses" budget or category budgets in a period, not both.`);
+    if (!row.category_id) fail(`Category budgets already cover these dates, for example ${span}. Use either one "All expenses" budget or category budgets in a period, not both.`);
+  }
+}
+
 async function plans(seg: string[], method: string, _q: URLSearchParams, body: Body) {
   const [, id, action] = seg;
   if (method === 'GET') {
@@ -405,8 +425,18 @@ async function plans(seg: string[], method: string, _q: URLSearchParams, body: B
       await move(a, kind === 'borrowed' ? amount : -amount);
     }
     if (!row.end || row.end < row.start) fail('End date must be on or after the start date');
+    if (kind === 'budget') await checkBudgetOverlap(row);
     await db.plans.add(row);
     return { id: row.id };
+  }
+  if (method === 'DELETE' && id && !action) {
+    // Only budgets can be deleted: they never moved money. Loans keep their history.
+    const p = await db.plans.get(id);
+    if (!p) fail('Record not found');
+    if (p!.kind !== 'budget') fail('Only budgets can be deleted');
+    db.plans.rows.delete(id);
+    db.plans.removed.add(id);
+    return { deleted: true };
   }
   if (method === 'POST' && action === 'events') {
     const p = await db.plans.get(id);
@@ -591,10 +621,14 @@ async function execute(endpoint: string, options: RequestInit) {
   const snapshot = db;
   const result = await route(seg, method, url.searchParams, body);
 
-  const changes = TABLES.map(t => [t, [...snapshot[t].dirty].map(id => snapshot[t].rows.get(id)!)] as const).filter(([, rows]) => rows.length);
+  const changes = TABLES.map(t => [t, [...snapshot[t].dirty].filter(id => snapshot[t].rows.has(id)).map(id => snapshot[t].rows.get(id)!), [...snapshot[t].removed]] as const)
+    .filter(([, rows, gone]) => rows.length || gone.length);
   if (changes.length) {
     await storage.transaction('rw', storage.tables, async () => {
-      for (const [t, rows] of changes) await storage.table(t).bulkPut(rows);
+      for (const [t, rows, gone] of changes) {
+        if (rows.length) await storage.table(t).bulkPut(rows);
+        if (gone.length) await storage.table(t).bulkDelete([...gone]);
+      }
     });
   }
   return result;

@@ -62,6 +62,13 @@ export function Plans({ mode }: { mode: Mode }) {
   const category = (id: string) => cats.find(c => c.id === id);
   const categoryName = (id: string) => category(id)?.name || (id ? 'Archived category' : 'All expenses');
 
+  async function removeBudget(p: Plan) {
+    if (!confirm(`Delete the budget "${p.name}"? Your entries stay; only this budget is removed.`)) return;
+    setBusy(true); setMessage('');
+    try { await api.request('/api/v1/plans/' + p.id, { method: 'DELETE' }); setOpen(undefined); reload(n => n + 1); setMessage('Budget deleted'); }
+    catch (e) { setMessage(String(e)); } finally { setBusy(false); }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>, row?: Plan) {
     event.preventDefault();
     const form = event.currentTarget, data = new FormData(form);
@@ -86,6 +93,9 @@ export function Plans({ mode }: { mode: Mode }) {
   }
 
   const current = list.filter(p => p.start <= today() && p.end >= today());
+  // Budgets saved before overlaps were blocked: flag any that count the same spending twice.
+  const overlaps = mode === 'budget' ? list.filter((a, i) => list.some((b, j) => i !== j && a.start <= b.end && a.end >= b.start &&
+    ((a.category_id || null) === (b.category_id || null) || !a.category_id || !b.category_id))) : [];
   const finished = list.filter(p => p.end < today());
   const totalBudget = current.reduce((s, p) => s + Number(p.target), 0);
   const totalSpent = current.reduce((s, p) => s + Number(p.value), 0);
@@ -149,6 +159,12 @@ export function Plans({ mode }: { mode: Mode }) {
         </div>
       )}
 
+      {overlaps.length > 0 && (
+        <div className="status error mt-5" role="alert">
+          These budgets overlap, so the same spending is counted more than once: {overlaps.map(p => `${p.name} (${categoryName(p.category_id)})`).join(', ')}.
+          Use one budget per category, and don't mix an "All expenses" budget with category budgets. Tap a budget to delete it.
+        </div>
+      )}
       <div className="section-head"><h2 className="section-title">{mode === 'budget' ? 'Current budgets' : 'Records'}</h2></div>
       {(mode === 'budget' ? current : list).length === 0 && (
         <div className="card"><Empty icon={mode === 'budget' ? 'savings' : 'cash'} title={mode === 'budget' ? 'No budget running' : 'Nothing borrowed or lent'}>
@@ -229,6 +245,7 @@ export function Plans({ mode }: { mode: Mode }) {
           <div>
             <p className="text-sm muted">{fmtDate(open.start)} – {fmtDate(open.end)}{mode === 'debt' ? ` · ${accountName(open.account_id)}` : ` · ${categoryName(open.category_id)}`}</p>
             {Number(open.carry) > 0 && <p className="text-sm mt-1">Includes {inr(open.carry)} carried over</p>}
+            {mode === 'budget' && <Status message={message} />}
             <div className={barClass(open) + ' mt-4'}><i style={{ width: `${Math.min(100, open.progress)}%` }} /></div>
             <p className="text-sm mt-2 muted">{open.progress}% · {open.status}</p>
             {(open.contact || open.notes) && <p className="text-sm mt-3">{open.contact} {open.notes}</p>}
@@ -256,6 +273,7 @@ export function Plans({ mode }: { mode: Mode }) {
                 )}
               </>
             )}
+            {mode === 'budget' && <button className="btn-danger w-full mt-6" disabled={busy} onClick={() => removeBudget(open)}>Delete budget</button>}
           </div>
         )}
       </Sheet>

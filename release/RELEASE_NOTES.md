@@ -1,6 +1,27 @@
-# FinTrack 1.0 — release notes
+# FinTrack release notes
 
-**Released:** 29 November 2026 · **File:** [`FinTrack.apk`](FinTrack.apk) (4.6 MB) · **Version:** 1.0 (build 1) · **Android:** 7.0 or newer (tested on Android 16)
+**Latest:** 1.0.1 (build 2), 29 November 2026 · **File:** [`FinTrack.apk`](FinTrack.apk) (4.2 MB) · **Android:** 7.0 or newer (tested on Android 16)
+
+## 1.0.1
+
+**Budgets no longer overlap.** Before this fix, two budgets could count the same spending. For example, a Food budget plus an "All expenses" budget in the same month counted every grocery expense twice, which inflated the budget total, the spent amount and the savings.
+
+- **One budget per category at a time.** A new budget is refused if the same category already has a budget whose dates overlap, with a message naming the existing budget and its dates.
+- **No mixing.** In any period, use either one "All expenses" budget or category budgets, not both. Creating one kind while the other covers those dates is refused with an explanation.
+- **Delete budget.** Tap a budget, then **Delete budget**. Your entries are not touched; only that budget is removed.
+- **Warning for older overlaps.** If budgets saved before this update overlap, the Budgets & savings screen lists them and asks you to delete one, so the totals are correct again.
+
+Install over 1.0 without uninstalling; your data is kept.
+
+```
+SHA-256  bf6a8863db9b91fb0aa8bed721da3aa48777dda301ffa7fb6cf2a4e72c20fe74
+```
+
+---
+
+## 1.0
+
+**Released:** 29 November 2026 · **Version:** 1.0 (build 1) · 4.6 MB
 
 FinTrack 1.0 is the first release as an Android app. The old web app (FastAPI server, Neon PostgreSQL database, login) is gone. FinTrack is now a private money tracker that runs entirely on your phone, with no account, no server and no internet connection needed.
 
@@ -102,6 +123,8 @@ These were removed on purpose and will not return:
 Updating from an earlier test build keeps your data: install over it without uninstalling first.
 
 ### Verify the download (optional)
+
+The current `FinTrack.apk` is version 1.0.1; its checksum is at the top of these notes. The 1.0 file was:
 
 ```
 SHA-256  403f246b95d5a0e3214c150092d2e6533c2e0a8b890064cd005957cc8b311691
