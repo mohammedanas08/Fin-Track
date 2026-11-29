@@ -23,3 +23,6 @@ frontend/.env.local
 Thumbs.db
 .vscode/
 .idea/
+
+# The installable app is published in the repo on purpose
+!release/FinTrack.apk
