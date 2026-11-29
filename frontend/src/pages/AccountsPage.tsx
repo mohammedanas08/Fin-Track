@@ -18,11 +18,9 @@ import {
   Archive,
   History,
   FileCheck2,
-  TrendingDown,
   Layers,
   Edit2,
   X,
-  Sparkles,
 } from 'lucide-react';
 
 export const AccountsPage: React.FC = () => {
@@ -74,7 +72,7 @@ export const AccountsPage: React.FC = () => {
   const [formOpeningBalance, setFormOpeningBalance] = useState('0');
   const [formCreditLimit, setFormCreditLimit] = useState('');
   const [formBillingDay, setFormBillingDay] = useState('');
-  const [formColor, setFormColor] = useState('#2563EB');
+  const [formColor, setFormColor] = useState('#127A53');
   const [formIcon, setFormIcon] = useState('landmark');
   const [formIsDefault, setFormIsDefault] = useState(false);
   const [formNotes, setFormNotes] = useState('');
@@ -89,7 +87,7 @@ export const AccountsPage: React.FC = () => {
     setFormOpeningBalance('0');
     setFormCreditLimit('');
     setFormBillingDay('');
-    setFormColor('#2563EB');
+    setFormColor('#127A53');
     setFormIcon('landmark');
     setFormIsDefault(accounts.length === 0);
     setFormNotes('');
@@ -266,136 +264,39 @@ export const AccountsPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Accounts & Wallets
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Manage your liquid funds, bank accounts, physical cash, digital wallets, and credit cards
-          </p>
-        </div>
+    <div className="space-y-5">
+      <header className="screen-head mb-0">
+        <h1 className="screen-title">Accounts</h1>
+        <button onClick={openCreateModal} className="btn-soft btn-sm"><Plus className="w-4 h-4" />Add account</button>
+      </header>
 
-        <button
-          onClick={openCreateModal}
-          className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-md shadow-blue-500/20 transition flex items-center space-x-1.5 self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Account</span>
-        </button>
-      </div>
-
-      {/* Financial Summary Portfolio Banner */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Available Liquid Funds */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Available Funds</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <Banknote className="w-4 h-4" />
-            </div>
+      <section className="hero-card" aria-label="Account totals">
+        <p className="hero-label">Net balance</p>
+        <p className="hero-amount mt-1">{summaryLoading ? '…' : formatINR(summary?.net_worth)}</p>
+        <div className="grid grid-cols-2 mt-4 pt-4 text-sm" style={{ borderTop: '1px solid rgba(255,255,255,.18)' }}>
+          <div>
+            <p style={{ color: '#CDEBDC' }}>Available</p>
+            <p className="font-bold tabular-nums mt-0.5">{formatINR(summary?.total_available_funds)}</p>
           </div>
-          <div className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {summaryLoading ? '...' : formatINR(summary?.total_available_funds)}
-          </div>
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
-            Cash, Bank, Savings & Wallets
-          </p>
-        </div>
-
-        {/* Credit Card Liabilities (Displayed strictly separately!) */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Credit Card Liabilities</span>
-            <div className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center">
-              <TrendingDown className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tracking-tight">
-            {summaryLoading ? '...' : formatINR(summary?.total_credit_card_liabilities)}
-          </div>
-          <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
-            <span>Limit: {formatINR(summary?.total_credit_limit)}</span>
-            <span>Avail: {formatINR(summary?.available_credit)}</span>
+          <div className="pl-4" style={{ borderLeft: '1px solid rgba(255,255,255,.18)' }}>
+            <p style={{ color: '#CDEBDC' }}>Cards owe</p>
+            <p className="font-bold tabular-nums mt-0.5">{formatINR(summary?.total_credit_card_liabilities)}</p>
           </div>
         </div>
+        {Number(summary?.total_credit_limit) > 0 && (
+          <p className="text-xs mt-3" style={{ color: '#CDEBDC' }}>Credit available {formatINR(summary?.available_credit)} of {formatINR(summary?.total_credit_limit)}</p>
+        )}
+      </section>
 
-        {/* Net Worth */}
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md shadow-blue-500/15 relative overflow-hidden">
-          <div className="flex items-center justify-between text-blue-100 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Net Balance</span>
-            <div className="w-8 h-8 rounded-xl bg-white/20 text-white flex items-center justify-center backdrop-blur">
-              <Sparkles className="w-4 h-4 text-amber-300" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold tracking-tight">
-            {summaryLoading ? '...' : formatINR(summary?.net_worth)}
-          </div>
-          <p className="text-[11px] text-blue-100 mt-1">
-            Available Funds minus Credit Card dues
-          </p>
-        </div>
-      </div>
-
-      {/* Tabs Filter */}
-      <div className="flex items-center space-x-1.5 p-1 rounded-xl bg-slate-200/60 dark:bg-slate-800/60 max-w-fit overflow-x-auto text-xs">
-        <button
-          onClick={() => setFilterTab('all')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition ${
-            filterTab === 'all'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-          }`}
-        >
-          All Accounts ({accounts.length})
-        </button>
-        <button
-          onClick={() => setFilterTab('bank')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition ${
-            filterTab === 'bank'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-          }`}
-        >
-          Banks & Savings
-        </button>
-        <button
-          onClick={() => setFilterTab('liquid')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition ${
-            filterTab === 'liquid'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-          }`}
-        >
-          Cash & Wallets
-        </button>
-        <button
-          onClick={() => setFilterTab('credit')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition ${
-            filterTab === 'credit'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-          }`}
-        >
-          Credit Cards
-        </button>
-        <button
-          onClick={() => setFilterTab('archived')}
-          className={`px-3 py-1.5 rounded-lg font-medium transition ${
-            filterTab === 'archived'
-              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
-          }`}
-        >
-          Archived
-        </button>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter accounts">
+        {([['all', `All ${accounts.length}`], ['bank', 'Banks'], ['liquid', 'Cash & wallets'], ['credit', 'Cards'], ['archived', 'Archived']] as [typeof filterTab, string][]).map(([key, label]) => (
+          <button key={key} className="chip" aria-pressed={filterTab === key} onClick={() => setFilterTab(key)}>{label}</button>
+        ))}
       </div>
 
       {/* Accounts Grid */}
       {accountsLoading ? (
-        <div className="py-12 text-center text-slate-400 text-xs">Loading accounts from Neon...</div>
+        <div className="py-12 text-center text-slate-400 text-xs">Loading accounts…</div>
       ) : filteredAccounts.length === 0 ? (
         <div className="p-8 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 text-center space-y-3">
           <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
@@ -522,8 +423,8 @@ export const AccountsPage: React.FC = () => {
 
                   {/* Balance Display */}
                   <div className="mt-4">
-                    <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                      {isCredit ? 'Outstanding Due' : 'Current Balance'}
+                    <p className="text-xs font-semibold text-slate-500">
+                      {isCredit ? 'Outstanding due' : 'Current balance'}
                     </p>
                     <div className={`text-xl font-extrabold tracking-tight ${isCredit ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-white'}`}>
                       {formatINR(acc.current_balance)}
@@ -910,7 +811,7 @@ export const AccountsPage: React.FC = () => {
             >
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                  <p className="text-slate-400 text-[10px] uppercase font-bold">FinTrack Balance</p>
+                  <p className="text-slate-500 text-xs font-semibold">FinTrack Balance</p>
                   <p className="font-extrabold text-slate-900 dark:text-white font-mono text-sm mt-0.5">
                     {formatINR(reconcilingAccount.current_balance)}
                   </p>
@@ -1019,6 +920,7 @@ export const AccountsPage: React.FC = () => {
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-3 pr-1 text-xs">
+              <a className="text-indigo-600 underline" href={`/transactions?account_id=${historyAccount.id}`}>View account income and expenses</a>
               {historyLoading ? (
                 <p className="text-center text-slate-400 py-6">Loading audit history...</p>
               ) : historyList.length === 0 ? (
@@ -1034,7 +936,7 @@ export const AccountsPage: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex items-center space-x-2">
                           <span
-                            className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
+                            className={`inline-block px-1.5 py-0.5 rounded text-[11px] font-semibold ${
                               adj.adjustment_type === 'reconciliation'
                                 ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'
                                 : adj.adjustment_type === 'opening_balance'

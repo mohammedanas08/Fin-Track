@@ -1,144 +1,67 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useAuthStore } from './store/authStore';
-import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { MainLayout } from './components/layout/MainLayout';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
-import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { Splash } from './components/Splash';
+import { BackButton } from './components/BackButton';
 import { AccountsPage } from './pages/AccountsPage';
-import { AdminPage } from './pages/admin/AdminPage';
-import { ModulePlaceholder } from './pages/ModulePlaceholder';
-import {
-  ArrowLeftRight,
-  PieChart,
-  Target,
-  HandCoins,
-  FileSpreadsheet,
-} from 'lucide-react';
+import { Analytics } from './pages/Analytics';
+import { Entries } from './pages/Entries';
+import { EntryForm } from './pages/EntryForm';
+import { HomePage } from './pages/HomePage';
+import { MoneyTools } from './pages/MoneyTools';
+import { MorePage } from './pages/MorePage';
+import { Plans } from './pages/Plans';
+import { Settings } from './pages/Settings';
+import { requestPersistence } from './services/localDb';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+const FinanceActivity = React.lazy(() => import('./pages/FinanceActivity').then(m => ({ default: m.FinanceActivity })));
+
+// Data is local and cheap to read, so always re-read it when a screen opens.
+const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 0, refetchOnWindowFocus: false, retry: false } } });
+
+export function applyTheme() {
+  const saved = localStorage.getItem('theme');
+  const dark = saved === 'dark' || ((!saved || saved === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+}
 
 export const App: React.FC = () => {
-  const { fetchCurrentUser } = useAuthStore();
-
+  // The startup animation plays once per app launch, not on every in-app navigation.
+  const [splash, setSplash] = useState(() => !sessionStorage.getItem('fintrack-launched'));
   useEffect(() => {
-    // Check theme preference
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-
-    // Verify session
-    fetchCurrentUser();
-  }, [fetchCurrentUser]);
+    applyTheme();
+    requestPersistence();
+    sessionStorage.setItem('fintrack-launched', '1');
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
+      {splash && <Splash onDone={() => setSplash(false)} />}
       <BrowserRouter>
-        <Routes>
-          {/* Public Authentication Routes */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-
-          {/* Protected Application Routes */}
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <MainLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="profile" element={<ProfilePage />} />
-
-            {/* Administrator Only Route */}
-            <Route
-              path="admin"
-              element={
-                <ProtectedRoute requiredRole="Administrator">
-                  <AdminPage />
-                </ProtectedRoute>
-              }
-            />
-
-            {/* Upcoming Module Placeholders */}
-            <Route
-              path="transactions"
-              element={
-                <ModulePlaceholder
-                  title="Transactions Register"
-                  phase="Phase 3"
-                  description="Complete income, expense, and transfer recording with receipts, tags, and category breakdown."
-                  icon={ArrowLeftRight}
-                />
-              }
-            />
-            <Route path="accounts" element={<AccountsPage />} />
-            <Route
-              path="budgets"
-              element={
-                <ModulePlaceholder
-                  title="Monthly Budgets"
-                  phase="Phase 5"
-                  description="Category budget allocation with 80% warning and 100% overspend alerts."
-                  icon={PieChart}
-                />
-              }
-            />
-            <Route
-              path="savings"
-              element={
-                <ModulePlaceholder
-                  title="Savings Goals"
-                  phase="Phase 5"
-                  description="Set savings targets, track milestones, and forecast completion dates."
-                  icon={Target}
-                />
-              }
-            />
-            <Route
-              path="borrowed-lent"
-              element={
-                <ModulePlaceholder
-                  title="Borrowed & Lent Money"
-                  phase="Phase 5"
-                  description="Digital Khata ledger for personal debts, repayments, and settlement tracking."
-                  icon={HandCoins}
-                />
-              }
-            />
-            <Route
-              path="reports"
-              element={
-                <ModulePlaceholder
-                  title="Financial Reports & Statements"
-                  phase="Phase 5"
-                  description="Generate and export printable PDF vouchers, passbooks, Excel spreadsheets, and CSV files."
-                  icon={FileSpreadsheet}
-                />
-              }
-            />
-          </Route>
-
-          {/* Catch-all fallback */}
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
-        </Routes>
+        <BackButton />
+        <React.Suspense fallback={<div className="screen muted">Loading…</div>}>
+          <Routes>
+            <Route path="/" element={<MainLayout />}>
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route path="dashboard" element={<HomePage />} />
+              <Route path="transactions" element={<Entries />} />
+              <Route path="entry/new" element={<EntryForm key="new" />} />
+              <Route path="entry/:kind/:id" element={<EntryForm />} />
+              <Route path="analytics" element={<Analytics />} />
+              <Route path="accounts" element={<div className="mx-auto w-full max-w-3xl px-5 pt-4 pb-32"><AccountsPage /></div>} />
+              <Route path="categories" element={<MoneyTools />} />
+              <Route path="budgets" element={<Plans key="budget" mode="budget" />} />
+              <Route path="borrowed-lent" element={<Plans key="debt" mode="debt" />} />
+              <Route path="reports" element={<FinanceActivity mode="Reports" />} />
+              <Route path="import" element={<FinanceActivity mode="Import" />} />
+              <Route path="schedules" element={<FinanceActivity mode="Schedules" />} />
+              <Route path="settings" element={<Settings />} />
+              <Route path="more" element={<MorePage />} />
+            </Route>
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Routes>
+        </React.Suspense>
       </BrowserRouter>
     </QueryClientProvider>
   );

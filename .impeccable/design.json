@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "title": "Design System: FinTrack",
+  "extensions": {
+    "colorMeta": {
+      "mint-ground": { "role": "neutral", "displayName": "Mint Ground", "canonical": "#F2F7F4", "cssVar": "--ground", "tonalRamp": ["#0A1410", "#132019", "#1E2D25", "#34463C", "#627769", "#B6C6BC", "#E7EFEA", "#F2F7F4"] },
+      "surface": { "role": "neutral", "displayName": "Paper White", "canonical": "#FFFFFF", "cssVar": "--surface", "tonalRamp": ["#132019", "#1E2D25", "#34463C", "#627769", "#B6C6BC", "#E7EFEA", "#F6FAF8", "#FFFFFF"] },
+      "surface-soft": { "role": "neutral", "displayName": "Soft Paper", "canonical": "#F6FAF8", "cssVar": "--surface-2", "tonalRamp": ["#17271F", "#1E2D25", "#34463C", "#627769", "#B6C6BC", "#E7EFEA", "#F2F7F4", "#F6FAF8"] },
+      "line": { "role": "neutral", "displayName": "Hairline", "canonical": "#E1EAE4", "cssVar": "--line", "tonalRamp": ["#23362C", "#34463C", "#4A5E53", "#627769", "#8A9D92", "#B6C6BC", "#D6E1DA", "#E1EAE4"] },
+      "line-strong": { "role": "neutral", "displayName": "Field Stroke", "canonical": "#7C9387", "cssVar": "--line-strong", "tonalRamp": ["#1E2D25", "#34463C", "#4A5E53", "#5E7B6C", "#7C9387", "#8A9D92", "#B6C6BC", "#D6E1DA"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#10201A", "cssVar": "--ink", "tonalRamp": ["#0A1410", "#10201A", "#1E2D25", "#34463C", "#4A5E53", "#627769", "#8A9D92", "#B6C6BC"] },
+      "ink-2": { "role": "neutral", "displayName": "Ink 2", "canonical": "#4A5E53", "cssVar": "--ink-2", "tonalRamp": ["#132019", "#1E2D25", "#34463C", "#4A5E53", "#627769", "#8A9D92", "#B6C6BC", "#D6E1DA"] },
+      "ink-3": { "role": "neutral", "displayName": "Ink 3", "canonical": "#586D60", "cssVar": "--ink-3", "tonalRamp": ["#132019", "#1E2D25", "#34463C", "#586D60", "#627769", "#8A9D92", "#B6C6BC", "#D6E1DA"] },
+      "brand": { "role": "primary", "displayName": "Ledger Green", "canonical": "#127A53", "cssVar": "--brand", "tonalRamp": ["#04261B", "#0B5039", "#0D6344", "#127A53", "#1A8A5F", "#3FA57A", "#ACDCC3", "#EEF7F2"] },
+      "brand-deep": { "role": "primary", "displayName": "Deep Vault Green", "canonical": "#0B5039", "cssVar": "--brand-strong / --brand-ink (light)", "tonalRamp": ["#04261B", "#08402E", "#0B5039", "#0D6344", "#127A53", "#3FA57A", "#ACDCC3", "#EEF7F2"] },
+      "brand-bright": { "role": "primary", "displayName": "Bright Green", "canonical": "#1A8A5F", "tonalRamp": ["#04261B", "#0B5039", "#127A53", "#1A8A5F", "#3FA57A", "#77C39F", "#ACDCC3", "#EEF7F2"] },
+      "brand-soft": { "role": "primary", "displayName": "Soft Mint", "canonical": "#E3F3EA", "cssVar": "--brand-soft", "tonalRamp": ["#0B5039", "#127A53", "#3FA57A", "#77C39F", "#ACDCC3", "#D6EEE1", "#E3F3EA", "#EEF7F2"] },
+      "hero-mist": { "role": "secondary", "displayName": "Hero Mist", "canonical": "#CDEBDC", "tonalRamp": ["#0B5039", "#127A53", "#3FA57A", "#77C39F", "#ACDCC3", "#CDEBDC", "#E3F3EA", "#F2FAF6"] },
+      "coin-mint": { "role": "secondary", "displayName": "Coin Mint", "canonical": "#9EE6C2", "tonalRamp": ["#0B5039", "#127A53", "#3FA57A", "#77C39F", "#9EE6C2", "#BDEFD6", "#DAF6E8", "#F0FBF5"] },
+      "income": { "role": "tertiary", "displayName": "Income Green", "canonical": "#12925E", "cssVar": "--income", "tonalRamp": ["#05301F", "#0A4D33", "#0E6E47", "#12925E", "#46C08A", "#86D9B3", "#C4EEDA", "#EEFAF4"] },
+      "expense": { "role": "tertiary", "displayName": "Expense Red", "canonical": "#D9443A", "cssVar": "--expense", "tonalRamp": ["#3D0F0B", "#6B1C16", "#A02E25", "#D9443A", "#F0766C", "#F6A59E", "#FBD3CF", "#FEF1F0"] },
+      "warn": { "role": "tertiary", "displayName": "Amber Warn", "canonical": "#B86E00", "cssVar": "--warn", "tonalRamp": ["#331F00", "#5C3700", "#8A5300", "#B86E00", "#E9A23B", "#F3C47E", "#F9E2BE", "#FDF5EA"] },
+      "dark-ground": { "role": "neutral", "displayName": "Night Ground (dark)", "canonical": "#0A1410", "cssVar": "--ground (.dark)", "tonalRamp": ["#050A08", "#0A1410", "#132019", "#17271F", "#23362C", "#5E7B6C", "#93A79B", "#EAF3EE"] },
+      "dark-surface": { "role": "neutral", "displayName": "Night Surface (dark)", "canonical": "#132019", "cssVar": "--surface (.dark)", "tonalRamp": ["#0A1410", "#132019", "#17271F", "#1A2C23", "#23362C", "#5E7B6C", "#B3C4BA", "#EAF3EE"] },
+      "dark-brand": { "role": "primary", "displayName": "Sprout Green (dark)", "canonical": "#3FA57A", "cssVar": "--brand (.dark)", "tonalRamp": ["#04261B", "#0B5039", "#127A53", "#1A8A5F", "#3FA57A", "#77C39F", "#ACDCC3", "#EEF7F2"] },
+      "dark-brand-ink": { "role": "primary", "displayName": "Mint Ink (dark)", "canonical": "#9EDDBF", "cssVar": "--brand-ink (.dark)", "tonalRamp": ["#0B5039", "#127A53", "#3FA57A", "#77C39F", "#9EDDBF", "#BDE8D3", "#DAF3E7", "#F0FAF5"] },
+      "dark-income": { "role": "tertiary", "displayName": "Income Green (dark)", "canonical": "#46C08A", "cssVar": "--income (.dark)", "tonalRamp": ["#05301F", "#0A4D33", "#0E6E47", "#12925E", "#46C08A", "#86D9B3", "#C4EEDA", "#EEFAF4"] },
+      "dark-expense": { "role": "tertiary", "displayName": "Expense Red (dark)", "canonical": "#F0766C", "cssVar": "--expense (.dark)", "tonalRamp": ["#3D0F0B", "#6B1C16", "#A02E25", "#D9443A", "#F0766C", "#F6A59E", "#FBD3CF", "#FEF1F0"] }
+    },
+    "categoryHues": ["#E8590C", "#5B5BD6", "#D99A00", "#D6336C", "#7C4DDB", "#0F9D8A", "#2F7DE1", "#127A53", "#C2410C", "#0E7490"],
+    "gradients": [
+      { "name": "hero", "value": "linear-gradient(135deg, #0B5039 0%, #127A53 55%, #1A8A5F 100%)", "purpose": "The one held-balance card per screen." },
+      { "name": "deep-action", "value": "linear-gradient(145deg, #1A8A5F, #0B5039)", "purpose": "Centered + button; logo tile (diagonal); latest chart bar (vertical, 180deg)." }
+    ],
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Amount being typed on the entry form." },
+      "headline": { "displayName": "Headline", "purpose": "Hero-card balance and analytics period total (1.875 to 2rem)." },
+      "title": { "displayName": "Screen Title", "purpose": "One per screen; sheet titles at 1.125rem." },
+      "section": { "displayName": "Section", "purpose": "Section headings above cards, paired with a green text link." },
+      "body": { "displayName": "Row Title", "purpose": "List row titles and content; amounts at 700." },
+      "body-sub": { "displayName": "Row Subtitle", "purpose": "Row subtitles, dates; field labels at 600 in Ink 2." },
+      "label": { "displayName": "Label", "purpose": "Quick-action names, small captions, badges." },
+      "nav-label": { "displayName": "Nav Label", "purpose": "Bottom-bar tab labels." }
+    },
+    "shadows": [
+      { "name": "card-ambient", "value": "0 4px 18px -6px rgba(11,80,57,.14), 0 1px 2px rgba(11,80,57,.06)", "purpose": "Cards, segmented track, icon buttons (var(--shadow)). Dark: 0 6px 20px -8px rgba(0,0,0,.6)." },
+      { "name": "hero-lift", "value": "0 14px 30px -14px rgba(11,80,57,.7)", "purpose": "The deep-green hero card." },
+      { "name": "primary-glow", "value": "0 10px 22px -12px rgba(18,122,83,.9)", "purpose": "Solid green buttons." },
+      { "name": "bar-float", "value": "0 10px 30px -12px rgba(11,80,57,.35), 0 1px 2px rgba(11,80,57,.08)", "purpose": "Floating bottom bar." },
+      { "name": "add-lift", "value": "0 12px 24px -8px rgba(11,80,57,.6)", "purpose": "Raised + button." },
+      { "name": "lift", "value": "0 12px 28px -10px rgba(11,80,57,.45)", "purpose": "Tailwind shadow-lift utility for raised elements." },
+      { "name": "scrim", "value": "rgba(6,20,14,.45)", "purpose": "Backdrop behind bottom sheets." }
+    ],
+    "motion": [
+      { "name": "ease-out-soft", "value": "cubic-bezier(.16,1,.3,1)", "purpose": "Sheet rise, splash tile, coin and words." },
+      { "name": "sheet-up", "value": "260ms translateY(40px) to 0 with fade", "purpose": "Bottom sheet entrance." },
+      { "name": "fade-in", "value": "160ms ease-out", "purpose": "Sheet scrim." },
+      { "name": "press", "value": "scale(.95) icon/quick actions, scale(.98) buttons", "purpose": "Tactile press feedback." },
+      { "name": "splash", "value": "~1.6s draw then 0.5s lift-away clip-path cubic-bezier(.7,0,.2,1)", "purpose": "Startup screen; ~0.4s total under reduced motion." },
+      { "name": "reduced-motion", "value": "animation and transition durations forced to 1ms", "purpose": "Global prefers-reduced-motion handling." }
+    ],
+    "breakpoints": [
+      { "name": "column", "value": "36rem", "purpose": "Max content width (max-w-xl)." },
+      { "name": "lg", "value": "1024px", "purpose": "Bottom bar gives way to the 256px sidebar." }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Solid green action, one main action per view.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Add entry</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:16px;font:600 1rem Manrope,system-ui,sans-serif;color:#fff;background:var(--brand,#127A53);box-shadow:0 10px 22px -12px rgba(18,122,83,.9);transition:transform .15s,background .15s;cursor:pointer}.ds-btn-primary:hover{background:var(--brand-strong,#0B5039)}.ds-btn-primary:active{transform:scale(.98)}.ds-btn-primary:focus-visible{outline:2px solid var(--brand,#127A53);outline-offset:2px}"
+    },
+    {
+      "name": "Soft Button",
+      "kind": "button",
+      "refersTo": "button-soft",
+      "description": "Secondary action in Soft Mint.",
+      "html": "<button class=\"ds-btn-soft\">Edit budget</button>",
+      "css": ".ds-btn-soft{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:0;border-radius:16px;font:600 1rem Manrope,system-ui,sans-serif;background:var(--brand-soft,#E3F3EA);color:var(--brand-ink,#0B5039);transition:transform .15s,filter .15s;cursor:pointer}.ds-btn-soft:hover{filter:brightness(.97)}.ds-btn-soft:active{transform:scale(.98)}.ds-btn-soft:focus-visible{outline:2px solid var(--brand,#127A53);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet tertiary action with a hairline border.",
+      "html": "<button class=\"ds-btn-ghost\">Cancel</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:16px;font:600 1rem Manrope,system-ui,sans-serif;background:transparent;color:var(--ink-2,#4A5E53);border:1px solid var(--line,#E1EAE4);transition:transform .15s,background .15s;cursor:pointer}.ds-btn-ghost:hover{background:var(--surface-2,#F6FAF8)}.ds-btn-ghost:active{transform:scale(.98)}.ds-btn-ghost:focus-visible{outline:2px solid var(--brand,#127A53);outline-offset:2px}"
+    },
+    {
+      "name": "Amount Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field: white, 1.5px stroke, green on focus.",
+      "html": "<label class=\"ds-field\"><span>Note</span><input class=\"ds-input\" placeholder=\"What was it for?\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:600 .8125rem Manrope,system-ui,sans-serif;color:var(--ink-2,#4A5E53)}.ds-input{width:100%;min-height:48px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line-strong,#7C9387);background:var(--surface,#fff);color:var(--ink,#10201A);font:500 1rem Manrope,system-ui,sans-serif;outline:none;caret-color:var(--brand,#127A53);transition:border-color .15s}.ds-input::placeholder{color:var(--ink-3,#586D60)}.ds-input:hover{border-color:var(--ink-3,#586D60)}.ds-input:focus{border-color:var(--brand,#127A53)}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment-active",
+      "description": "Pill track; active segment is solid green.",
+      "html": "<div class=\"ds-seg\"><button>Week</button><button aria-pressed=\"true\">Month</button><button>Year</button></div>",
+      "css": ".ds-seg{display:flex;gap:4px;padding:4px;border-radius:9999px;background:var(--surface,#fff);box-shadow:0 4px 18px -6px rgba(11,80,57,.14),0 1px 2px rgba(11,80,57,.06)}.ds-seg>button{flex:1;min-height:40px;border:0;border-radius:9999px;background:transparent;font:600 .875rem Manrope,system-ui,sans-serif;color:var(--ink-3,#586D60);cursor:pointer;transition:background .15s,color .15s}.ds-seg>button:hover{color:var(--ink,#10201A)}.ds-seg>button[aria-pressed=\"true\"]{background:var(--brand,#127A53);color:#fff}.ds-seg>button:focus-visible{outline:2px solid var(--brand,#127A53);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "White pill with stroke; active is solid green.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-chip\" aria-pressed=\"true\">Expense</button><button class=\"ds-chip\">Income</button></div>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:9999px;font:600 .875rem Manrope,system-ui,sans-serif;background:var(--surface,#fff);color:var(--ink-2,#4A5E53);border:1px solid var(--line-strong,#7C9387);cursor:pointer;transition:background .15s}.ds-chip:hover{background:var(--surface-2,#F6FAF8)}.ds-chip[aria-pressed=\"true\"]{background:var(--brand,#127A53);color:#fff;border-color:transparent}.ds-chip:focus-visible{outline:2px solid var(--brand,#127A53);outline-offset:2px}"
+    },
+    {
+      "name": "Held Balance Card",
+      "kind": "card",
+      "refersTo": "hero-card",
+      "description": "The one deep-green gradient card carrying headline money.",
+      "html": "<section class=\"ds-hero\"><svg class=\"ds-hero-emblem\" width=\"190\" height=\"150\" viewBox=\"0 0 190 150\"><rect x=\"10\" y=\"20\" width=\"170\" height=\"110\" rx=\"18\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/><rect x=\"10\" y=\"48\" width=\"170\" height=\"16\" fill=\"#fff\"/><circle cx=\"145\" cy=\"104\" r=\"12\" fill=\"#fff\"/><circle cx=\"160\" cy=\"104\" r=\"12\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"/></svg><p class=\"ds-hero-label\">Available balance</p><p class=\"ds-hero-amount\">₹48,250.00</p><div class=\"ds-hero-split\"><div><p class=\"ds-hero-label\">Income</p><b>₹62,000.00</b></div><div><p class=\"ds-hero-label\">Spent</p><b>₹13,750.00</b></div></div></section>",
+      "css": ".ds-hero{position:relative;overflow:hidden;padding:20px;border-radius:22px;color:#fff;font-family:Manrope,system-ui,sans-serif;font-feature-settings:'tnum' 1;background:linear-gradient(135deg,#0B5039 0%,#127A53 55%,#1A8A5F 100%);box-shadow:0 14px 30px -14px rgba(11,80,57,.7)}.ds-hero-emblem{position:absolute;right:-24px;top:-32px;opacity:.22}.ds-hero-label{margin:0;font-size:.875rem;font-weight:500;color:#CDEBDC}.ds-hero-amount{margin:4px 0 0;font-size:2rem;font-weight:800;letter-spacing:-.025em;line-height:1.25}.ds-hero-split{display:grid;grid-template-columns:1fr 1fr;margin-top:20px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}.ds-hero-split>div+div{padding-left:16px;border-left:1px solid rgba(255,255,255,.18)}.ds-hero-split b{display:block;margin-top:2px}"
+    },
+    {
+      "name": "Entry List Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White card of rows, each led by a category icon tile.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-row\"><span class=\"ds-tile\" style=\"--h:#E8590C\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m15 11-1 9M19 11l-4-7M2 11h20M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M5 11l4-7M9 11l1 9\"/></svg></span><div class=\"ds-row-main\"><p class=\"ds-row-title\">Vegetables</p><p class=\"ds-row-sub\">Food &amp; groceries</p></div><div class=\"ds-row-end\"><p class=\"ds-amt-out\">−₹420.00</p><p class=\"ds-row-sub\">Today, 09:12</p></div></div><div class=\"ds-row\"><span class=\"ds-tile\" style=\"--h:#127A53\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"7\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\"/></svg></span><div class=\"ds-row-main\"><p class=\"ds-row-title\">Monthly salary</p><p class=\"ds-row-sub\">Salary</p></div><div class=\"ds-row-end\"><p class=\"ds-amt-in\">+₹62,000.00</p><p class=\"ds-row-sub\">1 Nov</p></div></div></div>",
+      "css": ".ds-card{background:var(--surface,#fff);border-radius:20px;padding:4px 16px;box-shadow:0 4px 18px -6px rgba(11,80,57,.14),0 1px 2px rgba(11,80,57,.06);font-family:Manrope,system-ui,sans-serif;font-feature-settings:'tnum' 1}.ds-row{display:flex;align-items:center;gap:12px;padding:12px 0;transition:opacity .15s}.ds-row:hover{opacity:.85}.ds-row+.ds-row{border-top:1px solid var(--line,#E1EAE4)}.ds-tile{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;border-radius:14px;color:var(--h);background:color-mix(in srgb,var(--h) 14%,var(--surface,#fff))}.ds-row-main{flex:1;min-width:0}.ds-row-title{margin:0;font-size:.9375rem;font-weight:600;color:var(--ink,#10201A)}.ds-row-sub{margin:0;font-size:.8125rem;color:var(--ink-3,#586D60)}.ds-row-end{text-align:right}.ds-amt-in,.ds-amt-out{margin:0;font-weight:700;white-space:nowrap}.ds-amt-in{color:var(--income,#12925E)}.ds-amt-out{color:var(--expense,#D9443A)}"
+    },
+    {
+      "name": "Floating Bottom Bar",
+      "kind": "nav",
+      "refersTo": "bottom-bar",
+      "description": "Floating white bar with a raised green + at its centre.",
+      "html": "<nav class=\"ds-nav\"><a class=\"on\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/></svg>Home</a><a><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M4 2v20l3-2 3 2 3-2 3 2 3-2 1 2V2l-3 2-3-2-3 2-3-2-3 2z\"/></svg>Entries</a><button class=\"ds-add\" aria-label=\"Add entry\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button><a><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M3 3v18h18M18 17V9M13 17V5M8 17v-3\"/></svg>Analytics</a><a><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1\"/></svg>More</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;justify-content:space-around;height:68px;margin-top:32px;padding:0 8px;border-radius:26px;background:var(--surface,#fff);box-shadow:0 10px 30px -12px rgba(11,80,57,.35),0 1px 2px rgba(11,80,57,.08);font-family:Manrope,system-ui,sans-serif}.ds-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:64px;height:56px;font-size:11px;font-weight:600;color:var(--ink-3,#586D60);cursor:pointer;transition:color .15s}.ds-nav a:hover{color:var(--ink,#10201A)}.ds-nav a.on{color:var(--brand,#127A53)}.ds-add{display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin-top:-28px;border-radius:9999px;color:#fff;background:linear-gradient(145deg,#1A8A5F,#0B5039);box-shadow:0 12px 24px -8px rgba(11,80,57,.6);border:4px solid var(--ground,#F2F7F4);cursor:pointer;transition:transform .15s}.ds-add:active{transform:scale(.95)}.ds-add:focus-visible{outline:2px solid var(--brand,#127A53);outline-offset:2px}"
+    },
+    {
+      "name": "Budget Progress",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Pill bar: green, amber past 90%, red when over.",
+      "html": "<div class=\"ds-prog\"><p>Spent <b>₹13,750.00</b> of ₹20,000.00</p><div class=\"ds-bar\"><i style=\"width:69%\"></i></div><div class=\"ds-bar warn\"><i style=\"width:94%\"></i></div><div class=\"ds-bar over\"><i style=\"width:100%\"></i></div></div>",
+      "css": ".ds-prog{display:grid;gap:10px;padding:16px;border-radius:20px;background:var(--surface,#fff);box-shadow:0 4px 18px -6px rgba(11,80,57,.14),0 1px 2px rgba(11,80,57,.06);font:500 .875rem Manrope,system-ui,sans-serif;color:var(--ink-3,#586D60)}.ds-prog p{margin:0}.ds-prog b{color:var(--ink,#10201A)}.ds-bar{height:8px;border-radius:9999px;overflow:hidden;background:var(--brand-soft,#E3F3EA)}.ds-bar>i{display:block;height:100%;border-radius:9999px;background:var(--brand,#127A53);transition:width .5s}.ds-bar.warn>i{background:var(--warn,#B86E00)}.ds-bar.over>i{background:var(--expense,#D9443A)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Held Balance",
+    "overview": "FinTrack is a calm green money app in which the balance is an object you hold: one deep-green gradient card carries the money, and everything around it is white, rounded and quiet on a faintly mint ground. The screen is a single phone-width column of soft white cards, each lifted by a low green-tinted shadow, with colored rounded-square tiles giving each category a face. Green is the brand, the progress color and the income color; red appears only where money leaves.\n\nDensity is comfortable rather than packed: 48px controls, 44px tiles, 20px card radii, generous gaps between sections. Type is one family, Manrope, shipped inside the app, with tabular numerals everywhere so rupee amounts align. Motion is short and soft: sheets rise from the bottom, presses shrink a touch, and the startup screen draws the mark onto the same deep-green field Android shows at launch.\n\nThe world replaced an earlier grey-and-blue admin look of form grids and underlined link rows; that look is the confirmed rejection.",
+    "keyCharacteristics": [
+      "Mint-tinted ground, white rounded cards, soft green-tinted shadows.",
+      "One deep-green gradient hero card per screen carries the headline money.",
+      "Colored rounded-square icon tiles, one hue per category, reused in charts.",
+      "Pill segmented controls and chips; the active state is solid green with white text.",
+      "Manrope only, tabular numerals for every amount, sentence case throughout.",
+      "A floating white bottom bar with a raised green + at its center."
+    ],
+    "rules": [
+      { "name": "The Red Means Out Rule", "body": "Expense Red marks money leaving or a limit broken (expense amounts, over-budget, borrowed, errors, delete). It is never decoration or a category accent on a money figure.", "section": "colors" },
+      { "name": "The One Held Card Rule", "body": "Each screen has at most one deep-green gradient surface for its headline money (balance, budget total, lent). Everything else is white.", "section": "colors" },
+      { "name": "The Tile Hue Is The Category Rule", "body": "A category keeps the same hue on its tile, its donut segment and anywhere else it is charted, so color links a row to its chart.", "section": "colors" },
+      { "name": "The Tabular Money Rule", "body": "Every rupee amount renders with tabular numerals at weight 700 or heavier, formatted en-IN with the ₹ sign, signed + for income and a true minus (−) for expense.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "All labels, tabs and headings are sentence case at normal tracking. No uppercase tracked labels.", "section": "typography" },
+      { "name": "The Green Shadow Rule", "body": "Shadows in light mode are tinted with Deep Vault Green, never neutral grey, and always soft and offset downward with negative spread.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do put screen content in white 20px-radius cards on the Mint Ground with the green-tinted card ambient shadow.",
+      "Do keep at most one deep-green gradient hero card per screen, for its headline money.",
+      "Do lead list rows with a category icon tile and keep that category's hue in its charts.",
+      "Do render every amount in tabular Manrope at 700+, en-IN rupee formatting, + for income and − for expense.",
+      "Do use solid Ledger Green with white text for every active pill, chip and tab.",
+      "Do keep controls at least 40px high (48px for buttons and inputs) for one-handed use.",
+      "Do use the CSS custom properties (--brand, --ink, --surface and the rest) so dark mode follows automatically."
+    ],
+    "donts": [
+      "Don't return to the grey admin-dashboard look: bordered form grids, slate and blue accents, underlined link rows.",
+      "Don't use Expense Red for anything other than outgoing money, broken limits, errors and destructive actions.",
+      "Don't use neutral grey shadows or hard offset shadows; shadows are soft and green-tinted.",
+      "Don't add a second typeface or load fonts from the network; Manrope ships inside the app.",
+      "Don't use uppercase tracked labels or eyebrow text above headings.",
+      "Don't introduce sharp corners; the smallest radius in the system is 8px, kept for menu items and chart amount tags."
+    ]
+  }
+}

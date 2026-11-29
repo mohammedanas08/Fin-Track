@@ -1,93 +1,53 @@
-# FinTrack – Personal Finance & Expense Management System
+# FinTrack – personal finance app (Android, fully offline)
 
-FinTrack is an offline-first Progressive Web Application (PWA) designed for individuals, freelancers, and families to track income, daily expenses, accounts, budgets, savings goals, and personal debts (borrowed & lent money).
+FinTrack is a single-user Android app for tracking income, expenses, accounts, budgets and money borrowed or lent. Everything runs and is stored on the phone: there is no server, login or internet connection involved.
 
-Deployed on **Vercel** with serverless **Python FastAPI** and **Neon PostgreSQL**.
+## Features
 
----
+- **Entries**: record income and expenses with amount, payee, account, category, payment method, notes and an optional receipt. Date and time default to the phone's current local time and can be changed (the **Now** button resets them).
+- **Accounts**: cash, bank, savings, digital wallet and credit card accounts, with balance adjustments and statement reconciliation.
+- **Budgets & savings**: daily, weekly, monthly or custom budgets per category. Whatever is left unspent in a budget counts as **saved**.
+- **Borrowed & lent**: track loans with repayments and due-date reminders.
+- **Recurring payments**: income, expenses or loan repayments that post automatically or wait for you to confirm.
+- **Reports**: statements, cash flow, account ledgers, and category, budget and loan reports, exported as CSV.
+- **Import**: import a bank statement CSV with column mapping and duplicate detection.
+- **Backup**: save or restore a JSON backup, export everything as CSV, or delete all data (Settings & backup).
 
-## Architecture Overview
+> Data lives in the app's private storage. Uninstalling the app or clearing its data erases it, so save a JSON backup regularly.
 
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Shadcn UI, Zustand, TanStack Query, Lucide Icons.
-- **Backend**: Python 3.11+, FastAPI REST API, SQLAlchemy 2.0 ORM, Alembic migrations, Pydantic v2.
-- **Database**: Serverless PostgreSQL on [Neon](https://neon.tech) via pooled connection.
-- **Authentication**: JWT access tokens (short-lived), refresh token rotation, Argon2id password hashing, and role-based access control (`Administrator` vs `User`).
-- **Deployment**: Vercel Serverless Functions (`api/index.py`) + Vercel Static Hosting (`frontend/dist`).
-
----
-
-## Directory Structure
+## Project layout
 
 ```
-Fin-Track/
-├── backend/
-│   ├── alembic/              # Database migration scripts
-│   ├── api/index.py          # Vercel Python serverless entrypoint
-│   ├── app/
-│   │   ├── api/v1/           # REST endpoints (auth, users, admin)
-│   │   ├── core/             # Argon2 password hashing & JWT security
-│   │   ├── models/           # SQLAlchemy models (User, RefreshToken, PasswordResetToken)
-│   │   ├── schemas/          # Pydantic validation schemas
-│   │   ├── config.py         # Settings & environment validation
-│   │   ├── database.py       # Neon PostgreSQL connection pooling
-│   │   └── main.py           # FastAPI application
-│   ├── tests/                # Pytest automated test suite
-│   ├── requirements.txt      # Python dependencies
-│   └── alembic.ini           # Alembic configuration
-├── frontend/
-│   ├── src/
-│   │   ├── components/       # Layouts, Navbar, Sidebar, BottomNav, ProtectedRoute
-│   │   ├── pages/            # Login, Register, Forgot Password, Dashboard, Profile, Admin
-│   │   ├── services/         # API fetch client with auto refresh rotation
-│   │   ├── store/            # Zustand auth state store
-│   │   └── types/            # TypeScript interfaces
-│   ├── package.json          # Node dependencies
-│   └── vite.config.ts        # Vite configuration with API proxy
-├── docs/                     # Complete Phase 1 technical blueprint (13 documents)
-└── vercel.json               # Vercel deployment & routing configuration
+frontend/
+├── src/
+│   ├── services/localDb.ts    # IndexedDB schema, backup/restore helpers
+│   ├── services/localApi.ts   # on-device business rules (balances, budgets, loans, schedules)
+│   ├── pages/                 # screens
+│   └── utils/files.ts         # save/share files on Android, download in a browser
+├── android/                   # Capacitor Android project
+└── capacitor.config.ts
 ```
 
----
+## Develop
 
-## Local Development Setup
-
-### 1. Backend Setup
-```bash
-cd backend
-python -m venv venv
-# On Windows:
-.\venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-pip install -r requirements.txt
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
-```
-API Documentation will be available at `http://localhost:8000/api/v1/docs`.
-
-### 2. Frontend Setup
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev          # http://localhost:3000 in a browser, using the same on-device storage code
 ```
-The PWA application will run on `http://localhost:3000` and proxy API calls to port 8000.
 
-### 3. Running Backend Tests
+## Build the Android APK
+
+Requires Java 21 and the Android SDK (set `sdk.dir` in `frontend/android/local.properties`).
+
 ```bash
-cd backend
-pytest tests/ -v
+cd frontend
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
 ```
 
----
+The APK is written to `frontend/android/app/build/outputs/apk/debug/app-debug.apk`. Copy it to the phone and open it to install (allow installing from that source when Android asks).
 
-## Deployment to Vercel
-
-1. Push this repository to GitHub.
-2. In the Vercel Dashboard, import the repository.
-3. Configure the following environment variables:
-   - `DATABASE_URL`: Your pooled Neon PostgreSQL connection string.
-   - `SECRET_KEY`: A secure random secret key for JWT signing.
-   - `ENVIRONMENT`: `production`
-4. Deploy! Vercel will automatically build the React Vite bundle and provision the Python serverless endpoints.
+Tech: React 18, TypeScript, Vite, Tailwind CSS, Dexie (IndexedDB), Capacitor 8.
