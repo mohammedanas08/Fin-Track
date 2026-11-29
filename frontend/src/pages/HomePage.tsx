@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { CategoryTile, Empty, inr, Status } from '../components/ui';
 import { sumAmounts, useLedger } from '../services/useLedger';
 import { localDate } from '../utils/dates';
+import { budgetPicture } from '../utils/budgets';
 
 function greeting() {
   const h = new Date().getHours();
@@ -37,9 +38,8 @@ export function HomePage() {
   const income = sumAmounts(thisMonth.filter(r => r.kind === 'income'));
   const spent = sumAmounts(thisMonth.filter(r => r.kind === 'expense'));
   const budgets = ledger?.plans.filter(p => p.kind === 'budget' && p.start <= today && p.end >= today) || [];
-  const budgetTotal = budgets.reduce((s, p) => s + Number(p.target), 0);
-  const budgetSpent = budgets.reduce((s, p) => s + Number(p.value), 0);
-  const budgetSaved = budgets.reduce((s, p) => s + Number(p.saved), 0);
+  // Counts every expense once: an overall budget already includes its category budgets.
+  const { total: budgetTotal, spent: budgetSpent, saved: budgetSaved } = budgetPicture(budgets);
   const recent = (ledger?.rows.filter(r => r.kind === 'income' || r.kind === 'expense') || [])
     .sort((a, b) => (b.day + b.time + b.created).localeCompare(a.day + a.time + a.created)).slice(0, 6);
   const cats = new Map((data?.categories || []).map(c => [c.name, c]));

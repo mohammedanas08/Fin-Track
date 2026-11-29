@@ -4,6 +4,7 @@ import './finance-activity.css';
 import {NavLink} from 'react-router-dom';
 import {Status} from '../components/ui';
 import {isNative,saveFile} from '../utils/files';
+import {statementPdf} from '../utils/pdf';
 
 const base='/api/v1/activity';
 type Row={id:string;day:string;time:string;created:string;kind:string;name:string;amount:number;account:string;aid:string;delta:number;category:string;method:string;receipts:string};
@@ -89,7 +90,7 @@ export function FinanceActivity({mode}:{mode:'Reports'|'Schedules'|'Import'}){
  <label>Payment method<select value={method} onChange={e=>Y(e.target.value)}><option value="">All methods</option>{Array.from(new Set(ledger.rows.map(r=>r.method))).map(m=><option key={m}>{m}</option>)}</select></label>
  <label>Sort<select value={sort} onChange={e=>S(e.target.value)}>{['Oldest first','Newest first','Highest amount','Lowest amount','Category'].map(x=><option key={x}>{x}</option>)}</select></label><label>Group<select value={grouping} onChange={e=>G(e.target.value)}>{['None','Date','Category','Account'].map(x=><option key={x}>{x}</option>)}</select></label><label>Landscape<input type="checkbox" checked={landscape} onChange={e=>O(e.target.checked)}/></label></div><button disabled={busy||!ledger.user||dates[0]>dates[1]} onClick={()=>act(async()=>Q(await api.request<Sheet>(base+'/statements',{method:'POST',body:JSON.stringify(build())})))}>Generate statement</button>
  <label>Previously generated statements<select value="" onChange={e=>Q(saved.find(s=>s.id===e.target.value))}><option value="">Choose a statement to reprint</option>{saved.map(s=><option key={s.id} value={s.id}>{s.number} · {s.title} · {s.period}</option>)}</select></label>
- {sheet&&<>{!isNative()&&<button onClick={()=>window.print()}>Print / Save PDF</button>}<button onClick={()=>{const lines=[sheet.columns,...sheet.rows,...sheet.footer.map(x=>[x])];saveFile(sheet.number+'.csv','\uFEFF'+lines.map(row=>row.map(x=>'"'+(/^[=+@\-\t\r]/.test(x)?"'":"")+x.replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv').catch(e=>M(String(e)))}}>Export CSV (opens in Excel)</button>
+ {sheet&&<>{!isNative()&&<button onClick={()=>window.print()}>Print / Save PDF</button>}<button onClick={()=>{const lines=[sheet.columns,...sheet.rows,...sheet.footer.map(x=>[x])];saveFile(sheet.number+'.csv','\uFEFF'+lines.map(row=>row.map(x=>'"'+(/^[=+@\-\t\r]/.test(x)?"'":"")+x.replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv').catch(e=>M(String(e)))}}>Export CSV (opens in Excel)</button><button onClick={async()=>{try{M('Making PDF…');const url=await statementPdf(sheet);await saveFile(sheet.number+'.pdf',url,'application/pdf');M('PDF ready')}catch(e){M(String(e))}}}>Export PDF</button>
  <section className="paper"><style>{'@page{size:A4 '+(sheet.landscape?'landscape':'portrait')+';margin:12mm;@bottom-center{content:counter(page)}}'}</style><h2>FinTrack · {sheet.title}</h2><p>{sheet.number} · {sheet.user} · INR</p><p>{sheet.period} · Generated {sheet.generated}</p><table><thead><tr><th>No.</th>{sheet.columns.map(c=><th key={c}>{c}</th>)}</tr></thead><tbody>{sheet.rows.map((r,i)=><tr key={i}><td>{i+1}</td>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table>{sheet.footer.map((f,i)=><p key={i}>{f}</p>)}<small>Computer-generated personal financial statement.</small></section></>}</>}
  </main>
 }

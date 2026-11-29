@@ -5,6 +5,7 @@ import { api } from '../services/api';
 import { accountService } from '../services/accountService';
 import { Account } from '../types/account';
 import { localDate } from '../utils/dates';
+import { budgetPicture, finishedSavings } from '../utils/budgets';
 import { fileProblem, readAsDataUrl } from '../utils/files';
 import { Attachment, AttachmentThumb, FilePreview } from '../components/FilePreview';
 import { CategoryTile, colorFor, Empty, inr, Sheet, Status } from '../components/ui';
@@ -93,14 +94,15 @@ export function Plans({ mode }: { mode: Mode }) {
   }
 
   const current = list.filter(p => p.start <= today() && p.end >= today());
-  // Budgets saved before overlaps were blocked: flag any that count the same spending twice.
+  // Two budgets for the same category (or two overall budgets) with overlapping dates count the same spending twice.
   const overlaps = mode === 'budget' ? list.filter((a, i) => list.some((b, j) => i !== j && a.start <= b.end && a.end >= b.start &&
-    ((a.category_id || null) === (b.category_id || null) || !a.category_id || !b.category_id))) : [];
+    (a.category_id || null) === (b.category_id || null))) : [];
   const finished = list.filter(p => p.end < today());
-  const totalBudget = current.reduce((s, p) => s + Number(p.target), 0);
-  const totalSpent = current.reduce((s, p) => s + Number(p.value), 0);
-  const savedFinished = finished.reduce((s, p) => s + Number(p.saved), 0);
-  const savedNow = current.reduce((s, p) => s + Number(p.saved), 0);
+  const picture = budgetPicture(current);
+  const totalBudget = picture.total, totalSpent = picture.spent, savedNow = picture.saved;
+  const savedFinished = finishedSavings(finished);
+  // Overall budget first, then category budgets.
+  const ordered = mode === 'budget' ? [...current].sort((a, b) => Number(!!a.category_id) - Number(!!b.category_id)) : list;
   const lent = list.filter(p => p.kind === 'lent').reduce((s, p) => s + Number(p.remaining), 0);
   const borrowed = list.filter(p => p.kind === 'borrowed').reduce((s, p) => s + Number(p.remaining), 0);
 
@@ -118,15 +120,18 @@ export function Plans({ mode }: { mode: Mode }) {
       {mode === 'budget' ? (
         <>
           <section className="hero-card">
-            <p className="hero-label">Budgets running now</p>
+            <p className="hero-label">{picture.overall ? `Overall budget · ${picture.overall.name}` : 'Budgets running now'}</p>
             <p className="hero-amount mt-1">{inr(totalBudget)}</p>
             <div className="mt-4 h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,.2)' }}>
               <div className="h-full rounded-full" style={{ width: `${Math.min(100, (totalSpent * 100) / (totalBudget || 1))}%`, background: totalSpent > totalBudget ? '#FFB4AC' : '#fff' }} />
             </div>
             <div className="flex justify-between mt-3 text-sm font-semibold">
               <span>{inr(totalSpent)} spent</span>
-              <span style={{ color: '#CDEBDC' }}>{inr(savedNow)} still to save</span>
+              <span style={{ color: '#CDEBDC' }}>{totalSpent > totalBudget ? `${inr(totalSpent - totalBudget)} over` : `${inr(savedNow)} still to save`}</span>
             </div>
+            {picture.overall && picture.categories.length > 0 && (
+              <p className="text-xs mt-3" style={{ color: '#CDEBDC' }}>Includes {picture.categories.length} category budget{picture.categories.length > 1 ? 's' : ''}; every expense counts here once.</p>
+            )}
           </section>
           <div className="card mt-4">
             <p className="text-sm font-semibold muted">Saved from finished budgets</p>
@@ -138,16 +143,27 @@ export function Plans({ mode }: { mode: Mode }) {
             <>
               <div className="section-head"><h2 className="section-title">Spending breakdown</h2></div>
               <div className="card flex items-center gap-5">
-                <Donut total={totalSpent} label="Spending by budget" parts={current.filter(p => p.value > 0).map(p => ({ name: p.name, value: Number(p.value), color: colorFor(categoryName(p.category_id), category(p.category_id)?.color) }))} />
-                <ul className="flex-1 min-w-0 grid gap-2 text-sm">
-                  {current.map(p => (
-                    <li key={p.id} className="flex items-center gap-2 min-w-0">
-                      <i className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: colorFor(categoryName(p.category_id), category(p.category_id)?.color) }} />
-                      <span className="truncate flex-1">{p.name}</span>
-                      <span className="font-semibold muted">{totalSpent ? Math.round((p.value * 100) / totalSpent) : 0}%</span>
-                    </li>
-                  ))}
-                </ul>
+                {(() => {
+                  const parts = [
+                    ...picture.categories.filter(p => p.value > 0).map(p => ({ name: p.name, value: Number(p.value), color: colorFor(categoryName(p.category_id), category(p.category_id)?.color) })),
+                    ...(picture.otherSpent > 0 ? [{ name: 'Other', value: picture.otherSpent, color: '#8A9D92' }] : []),
+                  ];
+                  return (
+                    <>
+                      <Donut total={totalSpent} label="Spending by budget" parts={parts} />
+                      <ul className="flex-1 min-w-0 grid gap-2 text-sm">
+                        {parts.length === 0 && <li className="muted">No spending yet</li>}
+                        {parts.map(p => (
+                          <li key={p.name} className="flex items-center gap-2 min-w-0">
+                            <i className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: p.color }} />
+                            <span className="truncate flex-1">{p.name}</span>
+                            <span className="font-semibold muted">{totalSpent ? Math.round((p.value * 100) / totalSpent) : 0}%</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  );
+                })()}
               </div>
             </>
           )}
@@ -161,18 +177,23 @@ export function Plans({ mode }: { mode: Mode }) {
 
       {overlaps.length > 0 && (
         <div className="status error mt-5" role="alert">
-          These budgets overlap, so the same spending is counted more than once: {overlaps.map(p => `${p.name} (${categoryName(p.category_id)})`).join(', ')}.
-          Use one budget per category, and don't mix an "All expenses" budget with category budgets. Tap a budget to delete it.
+          These budgets cover the same category on the same dates, so that spending is counted twice: {overlaps.map(p => `${p.name} (${categoryName(p.category_id)})`).join(', ')}.
+          Keep one budget per category (and one overall budget) at a time. Tap a budget to delete it.
+        </div>
+      )}
+      {mode === 'budget' && picture.overCommitted > 0 && (
+        <div className="status mt-5" style={{ background: 'color-mix(in srgb, var(--warn) 14%, transparent)', color: 'var(--warn)' }}>
+          Your category budgets add up to {inr(picture.overCommitted)} more than the overall budget, so you could stay within each category and still go over overall.
         </div>
       )}
       <div className="section-head"><h2 className="section-title">{mode === 'budget' ? 'Current budgets' : 'Records'}</h2></div>
-      {(mode === 'budget' ? current : list).length === 0 && (
+      {ordered.length === 0 && (
         <div className="card"><Empty icon={mode === 'budget' ? 'savings' : 'cash'} title={mode === 'budget' ? 'No budget running' : 'Nothing borrowed or lent'}>
           <button className="btn-primary mt-4" onClick={() => setCreating(true)}>{mode === 'budget' ? 'Create a budget' : 'Add a record'}</button>
         </Empty></div>
       )}
       <div className="grid gap-3">
-        {(mode === 'budget' ? current : list).map(p => (
+        {ordered.map(p => (
           <button key={p.id} className="card text-left" onClick={() => { setMessage(''); setOpen(p); }}>
             <div className="flex items-center gap-3">
               {mode === 'budget'
@@ -183,7 +204,7 @@ export function Plans({ mode }: { mode: Mode }) {
                   <p className="row-title">{p.name}</p>
                   <span className={'badge shrink-0 ' + (p.progress >= 100 && mode === 'budget' ? 'badge-bad' : p.reminder.startsWith('Overdue') ? 'badge-bad' : p.reminder || p.status === 'Near limit' ? 'badge-warn' : '')}>{p.reminder || p.status}</span>
                 </div>
-                <p className="row-sub">{mode === 'budget' ? `${categoryName(p.category_id)} · until ${fmtDate(p.end)}` : `${p.kind === 'lent' ? 'Lent' : 'Borrowed'} · due ${fmtDate(p.end)}`}</p>
+                <p className="row-sub">{mode === 'budget' ? `${p.category_id ? categoryName(p.category_id) : 'Overall · all spending'} · until ${fmtDate(p.end)}` : `${p.kind === 'lent' ? 'Lent' : 'Borrowed'} · due ${fmtDate(p.end)}`}</p>
               </div>
             </div>
             <div className={barClass(p) + ' mt-4'}><i style={{ width: `${Math.min(100, p.progress)}%` }} /></div>
@@ -217,7 +238,7 @@ export function Plans({ mode }: { mode: Mode }) {
           {mode === 'budget' ? (
             <>
               <label className="field"><span>Period</span><select className="input" name="period" value={period} onChange={e => setPeriod(e.target.value)}>{[['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['custom', 'Custom dates']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-              <label className="field"><span>Expense category</span><select className="input" name="category_id"><option value="">All expenses</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+              <label className="field"><span>Budget for</span><select className="input" name="category_id"><option value="">Overall (all spending)</option>{cats.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
               <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="rollover" className="w-5 h-5" />Carry unspent money from the previous period</label>
             </>
           ) : <label className="field"><span>{'Account the money moved through'}</span><select className="input" name="account_id" required>{options}</select></label>}

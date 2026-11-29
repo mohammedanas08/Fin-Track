@@ -333,9 +333,26 @@ async function transactions(seg: string[], method: string, q: URLSearchParams, b
 }
 
 // ---------- budgets and borrowed / lent records ----------
+/** The category plus every sub-category under it. */
+async function withSubcategories(id: string) {
+  const all = await db.categories.toArray();
+  const ids = new Set([id]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const c of all) if (c.parent_id && ids.has(c.parent_id) && !ids.has(c.id)) { ids.add(c.id); grew = true; }
+  }
+  return ids;
+}
+
+/**
+ * Spending against a budget. An "All expenses" budget counts every expense; a category
+ * budget counts only its category (and sub-categories). So a Travel expense counts in the
+ * Travel budget and in the overall budget, never in another category's budget.
+ */
 async function spent(p: Rec) {
+  const cats = p.category_id ? await withSubcategories(p.category_id) : null;
   return (await db.transactions.where('type').equals('expense').toArray())
-    .filter(t => t.status === 'completed' && !t.deleted_at && t.transaction_date >= p.start && t.transaction_date <= p.end && (!p.category_id || t.category_id === p.category_id))
+    .filter(t => t.status === 'completed' && !t.deleted_at && t.transaction_date >= p.start && t.transaction_date <= p.end && (!cats || cats.has(t.category_id)))
     .reduce((s, t) => plus(s, t.amount), 0);
 }
 
@@ -368,22 +385,17 @@ export async function planSummary(p: Rec) {
 }
 
 /**
- * Budgets never overlap, so no expense is counted twice:
- * - one budget per category for any given dates, and
- * - in any period, either one "All expenses" budget or category budgets, never both.
+ * One budget per category for any given dates (the overall "All expenses" budget is its
+ * own slot). An overall budget and category budgets can run together: the overall one is
+ * the total limit and category budgets are limits inside it.
  */
 async function checkBudgetOverlap(row: Rec) {
   const fmt = (d: string) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  const overlapping = (await db.plans.where('kind').equals('budget').toArray())
-    .filter(p => p.id !== row.id && p.start <= row.end && p.end >= row.start);
-  const catName = async (id: string | null) => (id ? (await db.categories.get(id))?.name || 'that category' : 'All expenses');
-  for (const p of overlapping) {
-    const span = `${p.name} (${fmt(p.start)} – ${fmt(p.end)})`;
-    const same = (p.category_id || null) === (row.category_id || null);
-    if (same) fail(`${await catName(row.category_id)} already has a budget for these dates: ${span}. Pick other dates or change that budget.`);
-    if (!p.category_id) fail(`An "All expenses" budget already covers these dates: ${span}. Use either one "All expenses" budget or category budgets in a period, not both.`);
-    if (!row.category_id) fail(`Category budgets already cover these dates, for example ${span}. Use either one "All expenses" budget or category budgets in a period, not both.`);
-  }
+  const clash = (await db.plans.where('kind').equals('budget').toArray())
+    .find(p => p.id !== row.id && p.start <= row.end && p.end >= row.start && (p.category_id || null) === (row.category_id || null));
+  if (!clash) return;
+  const name = row.category_id ? (await db.categories.get(row.category_id))?.name || 'This category' : 'An overall (All expenses) budget';
+  fail(`${row.category_id ? name + ' already has a budget' : name + ' already exists'} for these dates: ${clash.name} (${fmt(clash.start)} – ${fmt(clash.end)}). Pick other dates or delete that budget.`);
 }
 
 async function plans(seg: string[], method: string, _q: URLSearchParams, body: Body) {

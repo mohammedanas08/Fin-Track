@@ -4,16 +4,16 @@ FinTrack is a single-user Android app for tracking income, expenses, accounts, b
 
 ## Download
 
-**[FinTrack.apk](https://github.com/mohammedanas08/Fin-Track/raw/main/release/FinTrack.apk)** (version 1.0.1, Android 7.0+). See the [release notes](release/RELEASE_NOTES.md) for what's included and how to install.
+**[FinTrack.apk](https://github.com/mohammedanas08/Fin-Track/raw/main/release/FinTrack.apk)** (version 1.0.2, Android 7.0+). See the [release notes](release/RELEASE_NOTES.md) for what's included and how to install.
 
 ## Features
 
 - **Entries**: record income and expenses with amount, payee, account, category, payment method, notes and an optional receipt. Date and time default to the phone's current local time and can be changed (the **Now** button resets them).
 - **Accounts**: cash, bank, savings, digital wallet and credit card accounts, with balance adjustments and statement reconciliation.
-- **Budgets & savings**: daily, weekly, monthly or custom budgets per category. Whatever is left unspent in a budget counts as **saved**.
+- **Budgets & savings**: an overall budget plus budgets per category (daily, weekly, monthly or custom). Each expense counts in its own category's budget and in the overall budget, and whatever is left unspent counts as **saved**.
 - **Borrowed & lent**: track loans with repayments and due-date reminders.
 - **Recurring payments**: income, expenses or loan repayments that post automatically or wait for you to confirm.
-- **Reports**: statements, cash flow, account ledgers, and category, budget and loan reports, exported as CSV.
+- **Reports**: statements, cash flow, account ledgers, and category, budget and loan reports, exported as CSV or PDF.
 - **Import**: import a bank statement CSV with column mapping and duplicate detection.
 - **Backup**: save or restore a JSON backup, export everything as CSV, or delete all data (Settings & backup).
 

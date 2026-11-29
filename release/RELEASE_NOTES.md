@@ -1,20 +1,44 @@
 # FinTrack release notes
 
-**Latest:** 1.0.1 (build 2), 29 November 2026 · **File:** [`FinTrack.apk`](FinTrack.apk) (4.2 MB) · **Android:** 7.0 or newer (tested on Android 16)
+**Latest:** 1.0.2 (build 3), 29 November 2026 · **File:** [`FinTrack.apk`](FinTrack.apk) (4.5 MB) · **Android:** 7.0 or newer (tested on Android 16)
+
+## 1.0.2
+
+### Overall and category budgets work together
+You can now set an **overall budget** (all spending) **and** budgets for single categories, such as Travel, for the same month.
+
+- A **Travel** expense counts in the **Travel** budget and in the **overall** budget, and **never** in any other category's budget.
+- A category budget also counts that category's **sub-categories**: a Flights expense filed under Travel counts in the Travel budget.
+- **Totals count every rupee once.** When an overall budget is running, the top card on Budgets & savings and the budget card on Home show the overall budget's own figures, with category budgets as limits inside it. Spending in categories without their own budget shows as **Other** in the breakdown.
+- If your category budgets add up to **more than** the overall budget, a note says so.
+- Still one budget per category at a time, and one overall budget at a time; overlapping copies are refused.
+- In the new-budget form, "All expenses" is now called **Overall (all spending)**.
+
+### PDF export
+- **Reports & export** has an **Export PDF** button next to Export CSV. The PDF has a green title band with the report name, period, statement number and date, then the full table (amounts right-aligned), totals, and page numbers.
+- It's built on the phone, so it works offline. On Android it opens the share sheet, so you can save it to Files or Drive or send it.
+
+Install over the previous version without uninstalling; your data is kept.
+
+```
+SHA-256  662c9b7f891db4cfc522d1437ce5f959f606679a0811f50dd7a3b520ac57b56e
+```
+
+---
 
 ## 1.0.1
 
 **Budgets no longer overlap.** Before this fix, two budgets could count the same spending. For example, a Food budget plus an "All expenses" budget in the same month counted every grocery expense twice, which inflated the budget total, the spent amount and the savings.
 
 - **One budget per category at a time.** A new budget is refused if the same category already has a budget whose dates overlap, with a message naming the existing budget and its dates.
-- **No mixing.** In any period, use either one "All expenses" budget or category budgets, not both. Creating one kind while the other covers those dates is refused with an explanation.
+- ~~**No mixing.** In any period, use either one "All expenses" budget or category budgets, not both.~~ *Replaced in 1.0.2: overall and category budgets now work together.*
 - **Delete budget.** Tap a budget, then **Delete budget**. Your entries are not touched; only that budget is removed.
-- **Warning for older overlaps.** If budgets saved before this update overlap, the Budgets & savings screen lists them and asks you to delete one, so the totals are correct again.
+- **Warning for older overlaps.** If two budgets for the same category overlap, the Budgets & savings screen lists them and asks you to delete one, so the totals are correct again.
 
 Install over 1.0 without uninstalling; your data is kept.
 
 ```
-SHA-256  bf6a8863db9b91fb0aa8bed721da3aa48777dda301ffa7fb6cf2a4e72c20fe74
+SHA-256 (1.0.1 file)  bf6a8863db9b91fb0aa8bed721da3aa48777dda301ffa7fb6cf2a4e72c20fe74
 ```
 
 ---
@@ -92,7 +116,7 @@ FinTrack 1.0 is the first release as an Android app. The old web app (FastAPI se
 - **Categories:** income and expense categories with a drawn icon set and colors, sub-categories, and archiving.
 - **Recurring & reminders:** daily, weekly, monthly or yearly income, expenses or loan repayments, posted automatically or confirmed by you.
 - **Import statement:** bring in a bank statement CSV, map its columns, review the rows (duplicates are detected), and import. Imports can be undone.
-- **Reports & export:** statements, cash flow, account ledger, and category, payment-method, budget and loan reports, exported as CSV that opens in Excel.
+- **Reports & export:** statements, cash flow, account ledger, and category, payment-method, budget and loan reports, exported as CSV that opens in Excel (and as PDF from 1.0.2).
 - **Settings & backup:** theme (system, light or dark), date format, report defaults, your name, **save or restore a JSON backup**, export everything as CSV, or delete all data.
 
 ### App behavior
@@ -124,7 +148,7 @@ Updating from an earlier test build keeps your data: install over it without uni
 
 ### Verify the download (optional)
 
-The current `FinTrack.apk` is version 1.0.1; its checksum is at the top of these notes. The 1.0 file was:
+The current `FinTrack.apk` is the latest version; its checksum is at the top of these notes. The 1.0 file was:
 
 ```
 SHA-256  403f246b95d5a0e3214c150092d2e6533c2e0a8b890064cd005957cc8b311691
