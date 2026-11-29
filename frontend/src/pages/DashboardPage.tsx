@@ -1,18 +1,28 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '../store/authStore';
+import { accountService } from '../services/accountService';
+import { formatINR } from '../utils/currency';
 import {
   TrendingUp,
-  TrendingDown,
   Wallet,
   ShieldCheck,
-  PlusCircle,
   ArrowUpRight,
   Clock,
   Sparkles,
+  CreditCard,
+  Landmark,
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuthStore();
+  const navigate = useNavigate();
+
+  const { data: summary, isLoading: summaryLoading } = useQuery({
+    queryKey: ['accounts-summary'],
+    queryFn: () => accountService.getFinancialSummary(),
+  });
 
   return (
     <div className="space-y-6">
@@ -21,91 +31,91 @@ export const DashboardPage: React.FC = () => {
         <div className="space-y-1">
           <div className="inline-flex items-center space-x-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-medium text-white/90 backdrop-blur">
             <Sparkles className="w-3 h-3 text-amber-300" />
-            <span>FinTrack Active Session</span>
+            <span>FinTrack Active Workspace</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight">
             Welcome back, {user?.full_name?.split(' ')[0] || 'Friend'}!
           </h1>
           <p className="text-xs text-blue-100 max-w-lg">
-            Your personal finance workspace is connected to Neon PostgreSQL. All records are ready for online and offline tracking.
+            Your personal finance workspace is synced to Neon PostgreSQL. All accounts and wallets are tracked live.
           </p>
         </div>
 
         <div className="mt-4 sm:mt-0 flex items-center space-x-2">
           <button
-            onClick={() => window.dispatchEvent(new CustomEvent('fintrack:quick-add'))}
+            onClick={() => navigate('/accounts')}
             className="px-4 py-2.5 rounded-xl bg-white text-blue-700 hover:bg-blue-50 font-semibold text-xs shadow-md transition flex items-center space-x-1.5"
           >
-            <PlusCircle className="w-4 h-4 text-blue-600" />
-            <span>Add Transaction</span>
+            <Landmark className="w-4 h-4 text-blue-600" />
+            <span>Manage Accounts</span>
           </button>
         </div>
       </div>
 
-      {/* Summary KPI Cards */}
+      {/* Summary KPI Cards with real Neon database figures */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Net Worth */}
+        {/* Total Available Funds */}
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Total Balance</span>
-            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <span className="text-xs font-semibold uppercase tracking-wider">Available Funds</span>
+            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <Wallet className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            ₹ 4,82,500.00
+            {summaryLoading ? '...' : formatINR(summary?.total_available_funds)}
           </div>
           <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1 flex items-center">
             <ArrowUpRight className="w-3 h-3 mr-0.5" />
-            <span>+4.2% from last month</span>
+            <span>Cash, Banks, Savings & Wallets</span>
           </p>
         </div>
 
-        {/* Monthly Income */}
+        {/* Credit Card Liabilities (Displayed separately as required by Business Rules) */}
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Monthly Income</span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <span className="text-xs font-semibold uppercase tracking-wider">Credit Card Due</span>
+            <div className="w-8 h-8 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+              <CreditCard className="w-4 h-4" />
+            </div>
+          </div>
+          <div className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tracking-tight">
+            {summaryLoading ? '...' : formatINR(summary?.total_credit_card_liabilities)}
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            Available Credit: {summaryLoading ? '...' : formatINR(summary?.available_credit)}
+          </p>
+        </div>
+
+        {/* Net Worth */}
+        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
+            <span className="text-xs font-semibold uppercase tracking-wider">Total Net Balance</span>
+            <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <TrendingUp className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">
-            +₹ 1,45,000.00
+          <div className="text-2xl font-extrabold text-blue-600 dark:text-blue-400 tracking-tight">
+            {summaryLoading ? '...' : formatINR(summary?.net_worth)}
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            3 salary & consulting credits
+            Available Funds minus Liabilities
           </p>
         </div>
 
-        {/* Monthly Expense */}
+        {/* Total Tracked Accounts */}
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Monthly Expenses</span>
-            <div className="w-8 h-8 rounded-xl bg-red-50 dark:bg-red-950/50 text-red-600 dark:text-red-400 flex items-center justify-center">
-              <TrendingDown className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-extrabold text-red-600 dark:text-red-400 tracking-tight">
-            -₹ 68,240.00
-          </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            42 tracked debits this month
-          </p>
-        </div>
-
-        {/* Net Savings Rate */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-            <span className="text-xs font-semibold uppercase tracking-wider">Savings Rate</span>
+            <span className="text-xs font-semibold uppercase tracking-wider">Active Accounts</span>
             <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
           <div className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 tracking-tight">
-            52.9%
+            {summaryLoading ? '...' : `${summary?.total_accounts_count || 0} Accounts`}
           </div>
           <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-1">
-            Healthy (&gt;40% target)
+            All reconciled in Neon DB
           </p>
         </div>
       </div>
@@ -121,7 +131,7 @@ export const DashboardPage: React.FC = () => {
               Role: <span className="text-blue-600 dark:text-blue-400">{user?.role}</span> • Account Active
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Database: Neon PostgreSQL (Serverless Pooler) • Currency: {user?.default_currency}
+              Database: Neon PostgreSQL (Serverless Pooler) • Currency: {user?.default_currency} (₹)
             </p>
           </div>
         </div>
@@ -130,16 +140,6 @@ export const DashboardPage: React.FC = () => {
           <Clock className="w-3.5 h-3.5" />
           <span>Last authenticated: Just now</span>
         </div>
-      </div>
-
-      {/* Quick Preview of Upcoming Modules */}
-      <div className="p-6 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-100/50 dark:bg-slate-900/30 text-center">
-        <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
-          Phase 2 Foundation Ready
-        </h3>
-        <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-          Authentication, Neon PostgreSQL schema, and navigation structure are active. Phase 3 will introduce full income/expense tracking, accounts, and bank statement processing.
-        </p>
       </div>
     </div>
   );

@@ -9,11 +9,11 @@ import { RegisterPage } from './pages/auth/RegisterPage';
 import { ForgotPasswordPage } from './pages/auth/ForgotPasswordPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { AccountsPage } from './pages/AccountsPage';
 import { AdminPage } from './pages/admin/AdminPage';
 import { ModulePlaceholder } from './pages/ModulePlaceholder';
 import {
   ArrowLeftRight,
-  Landmark,
   PieChart,
   Target,
   HandCoins,
@@ -89,17 +89,7 @@ export const App: React.FC = () => {
                 />
               }
             />
-            <Route
-              path="accounts"
-              element={
-                <ModulePlaceholder
-                  title="Accounts & Wallets"
-                  phase="Phase 3"
-                  description="Track bank balances, credit card limits/bills, and cash wallets with passbook reconciliation."
-                  icon={Landmark}
-                />
-              }
-            />
+            <Route path="accounts" element={<AccountsPage />} />
             <Route
               path="budgets"
               element={
